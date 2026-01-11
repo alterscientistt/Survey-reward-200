@@ -1,0 +1,553 @@
+       <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earn Cash - Skill Verification</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 50%, #ccfbf1 100%); /* green-50 to emerald-100 */
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Scrollbar for options */
+        .options-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .options-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .options-container::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 text-slate-800">
+
+    <!-- ================= LANDING SECTION ================= -->
+    <div id="landing-section" class="bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full text-center border-2 border-emerald-100 relative overflow-hidden fade-in">
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-400 to-green-600"></div>
+        
+        <!-- DATE BADGE -->
+        <div id="date-badge" class="absolute top-4 right-4 bg-red-100 text-red-600 border border-red-200 text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wide animate-pulse">
+            Valid: Jan 10 - Jan 15
+        </div>
+
+        <div class="bg-emerald-100 p-5 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6 shadow-inner mt-2">
+            <i data-lucide="wallet" class="w-12 h-12 text-emerald-600"></i>
+        </div>
+        
+        <div class="inline-block bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wide">
+            Ultimate Challenge
+        </div>
+        
+        <h1 class="text-3xl font-extrabold mb-2 text-slate-900">Win ₹200 Cash</h1>
+        <p class="text-slate-500 mb-8">Complete the 50-Question Skills Test to prove you are human and earn instant rewards.</p>
+        
+        <div class="relative mb-3 group text-left">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <i data-lucide="banknote" class="h-5 w-5 text-emerald-500"></i>
+            </div>
+            <input
+                id="upi-input"
+                type="text"
+                placeholder="Enter your UPI ID"
+                class="block w-full pl-11 pr-3 py-4 border-2 border-emerald-100 rounded-2xl leading-5 bg-emerald-50/30 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all font-medium text-lg"
+            />
+        </div>
+        <p id="upi-error" class="text-red-500 text-xs text-left mb-4 ml-2 font-semibold hidden"></p>
+
+        <!-- Status Message for Date Validation -->
+        <p id="date-status" class="text-center text-sm font-bold mb-2 hidden"></p>
+
+        <button id="start-btn" onclick="handleUpiSubmit()" class="w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-emerald-200 transform transition hover:-translate-y-1 active:translate-y-0 mt-2 flex items-center justify-center gap-2 text-lg">
+            Start Challenge <i data-lucide="arrow-right" class="w-6 h-6"></i>
+        </button>
+    </div>
+
+    <!-- ================= MODAL SECTION ================= -->
+    <div id="modal-section" class="fixed inset-0 bg-emerald-900/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden fade-in">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden border-4 border-yellow-400 relative">
+            <div class="bg-yellow-400 p-6 text-yellow-900 text-center relative overflow-hidden">
+                <i data-lucide="coins" class="w-24 h-24 text-yellow-300 absolute -bottom-4 -right-4 opacity-50 rotate-12"></i>
+                <h2 class="text-2xl font-black uppercase tracking-tight relative z-10">Reward Locked!</h2>
+            </div>
+            <div class="p-6 text-center">
+                <div class="mb-4 text-left bg-emerald-50 p-4 rounded-xl border border-emerald-100 flex items-center gap-3">
+                    <div class="bg-white p-2 rounded-full shadow-sm">
+                        <i data-lucide="dollar-sign" class="w-6 h-6 text-emerald-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-emerald-800 font-bold uppercase">Prize Pool</p>
+                        <p class="text-xl font-black text-emerald-700">₹200.00</p>
+                    </div>
+                </div>
+                <p class="text-slate-600 mb-6 font-medium">
+                    To receive payment to <span id="display-upi" class="font-mono text-emerald-600 bg-emerald-50 px-1 rounded"></span>, you must pass the test with <span class="text-red-600 font-bold">70% score</span>.
+                </p>
+                <button onclick="startSurvey()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all text-lg flex justify-center items-center gap-2">
+                    Accept Challenge <i data-lucide="brain" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SURVEY SECTION ================= -->
+    <div id="survey-section" class="w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden min-h-[500px] flex flex-col border border-emerald-50 hidden fade-in">
+        <!-- Sticky Header -->
+        <div class="bg-emerald-900 text-white p-4 flex justify-between items-center shadow-md">
+            <div class="flex items-center gap-2">
+                <i data-lucide="brain" class="w-5 h-5 text-emerald-300"></i>
+                <span class="font-medium text-emerald-100 text-sm">Skills Test</span>
+            </div>
+            <div class="bg-emerald-800 px-3 py-1 rounded-lg border border-emerald-700 flex items-center gap-1">
+                <span class="text-xs text-emerald-400 uppercase font-bold mr-1">Target</span>
+                <span class="font-bold text-yellow-400">70%</span>
+            </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="bg-slate-50 px-6 py-4 border-b border-slate-100">
+            <div class="flex justify-between items-end mb-2">
+                <span id="question-section-badge" class="text-xs font-bold text-emerald-600 uppercase bg-emerald-100 px-2 py-0.5 rounded-md">Profile</span>
+                <span id="question-counter" class="text-sm font-black text-slate-700">Q 1 / 50</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-3">
+                <div id="progress-bar" class="bg-emerald-500 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Question Content -->
+        <div id="question-container" class="flex-1 p-8 flex flex-col justify-center">
+            <div class="mb-6 flex items-start gap-4">
+                <div id="question-icon" class="mt-1 p-3 bg-emerald-50 rounded-2xl border border-emerald-100 shadow-sm">
+                    <!-- Icon injected here -->
+                </div>
+                <h2 id="question-text" class="text-xl font-bold text-slate-800 leading-tight pt-1">
+                    Question goes here...
+                </h2>
+            </div>
+
+            <!-- Dynamic Input Area -->
+            <div id="input-area" class="space-y-4 options-container max-h-[350px] overflow-y-auto pr-2">
+                <!-- Inputs/Buttons injected here -->
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="p-6 bg-white border-t border-slate-100">
+            <button id="next-btn" onclick="nextQuestion()" disabled class="w-full py-4 rounded-xl font-bold transition-all text-lg flex items-center justify-center gap-2 bg-slate-100 text-slate-400 cursor-not-allowed">
+                Next Question <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= PROCESSING SECTION ================= -->
+    <div id="processing-section" class="hidden fade-in text-center bg-white p-10 rounded-3xl shadow-2xl max-w-sm w-full">
+        <div class="animate-spin inline-block mb-6">
+             <i data-lucide="loader-2" class="w-16 h-16 text-emerald-500"></i>
+        </div>
+        <h2 class="text-2xl font-black text-slate-800 mb-2">Calculating Score...</h2>
+        <p class="text-slate-500">Checking 50 answers against the answer key.</p>
+    </div>
+
+    <!-- ================= SUCCESS SECTION ================= -->
+    <div id="success-section" class="hidden fade-in bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full text-center border-2 border-emerald-100 relative overflow-hidden">
+        <div class="absolute top-0 right-0 p-4 opacity-10">
+            <i data-lucide="coins" class="w-32 h-32 text-yellow-500"></i>
+        </div>
+        <div class="bg-green-100 p-5 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6 animate-bounce">
+            <i data-lucide="check-circle" class="w-12 h-12 text-green-600"></i>
+        </div>
+        <h1 class="text-3xl font-black mb-2 text-slate-900">Passed!</h1>
+        
+        <div class="mb-6">
+            <span id="final-score-success" class="text-4xl font-black text-emerald-600">0%</span>
+            <p class="text-sm text-slate-400 uppercase font-bold tracking-wider mt-1">Final Score</p>
+        </div>
+
+        <div class="bg-emerald-50 rounded-2xl p-5 mb-6 border border-emerald-100">
+            <h3 class="text-lg font-bold text-emerald-800 mb-1">Payment Scheduled</h3>
+            <p class="text-emerald-700 font-medium">Check your account in 1 hr</p>
+        </div>
+
+        <div class="text-xs text-slate-400 mb-6 bg-slate-50 p-3 rounded-lg">
+             UPI ID: <span id="success-upi" class="font-mono text-slate-600"></span>
+        </div>
+
+        <button onclick="resetApp()" class="w-full py-4 text-emerald-600 font-bold hover:bg-emerald-50 rounded-xl transition-colors">
+            Close
+        </button>
+    </div>
+
+    <!-- ================= FAIL SECTION ================= -->
+    <div id="fail-section" class="hidden fade-in bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full text-center border-2 border-red-100 relative">
+        <div class="bg-red-100 p-5 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
+            <i data-lucide="x-circle" class="w-12 h-12 text-red-600"></i>
+        </div>
+        <h1 class="text-3xl font-black mb-2 text-slate-900">Test Failed</h1>
+        
+        <div class="mb-6">
+            <span id="final-score-fail" class="text-4xl font-black text-red-500">0%</span>
+            <p class="text-sm text-slate-400 uppercase font-bold tracking-wider mt-1">Score (Req: 70%)</p>
+        </div>
+
+        <div class="bg-red-50 rounded-2xl p-5 mb-6 border border-red-100">
+            <div class="flex items-center justify-center gap-2 mb-2">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-red-600"></i>
+                <h3 class="text-lg font-bold text-red-800">Reward Not Guaranteed</h3>
+            </div>
+            <p class="text-red-700 text-sm">You did not answer enough logic questions correctly.</p>
+        </div>
+
+        <button onclick="restartSurvey()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 rounded-xl shadow-lg transition-colors flex justify-center items-center gap-2">
+            Try Again <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </button>
+    </div>
+
+    <!--JAVASCRIPT LOGIC-->
+    <script>
+        // State
+        let currentQuestionIndex = 0;
+        let answers = {};
+        let upiId = "";
+        let currentInputValue = ""; // for text inputs
+        let isDateValid = false;
+
+        // Date Configuration (Months are 0-indexed in JS: 0=Jan, 11=Dec)
+        const START_MONTH = 0; // January
+        const START_DAY = 10;
+        const END_MONTH = 0; // January
+        const END_DAY = 15;
+
+        // Questions Array (50 Questions)
+        const questions = [
+            // --- SECTION 1: PROFILE (UNSCORED) ---
+            { id: 'p1', section: 'Profile', text: "What is your full name?", type: 'text', isScored: false, icon: 'user' },
+            { id: 'p2', section: 'Profile', text: "Current Age Group?", type: 'select', options: ['Under 18', '18-24', '25-34', '35-44', '45+'], isScored: false, icon: 'user' },
+            { id: 'p3', section: 'Profile', text: "Gender?", type: 'select', options: ['Male', 'Female', 'Other'], isScored: false, icon: 'user' },
+            { id: 'p4', section: 'Profile', text: "Highest Education?", type: 'select', options: ['High School', 'Bachelor\'s', 'Master\'s', 'PhD'], isScored: false, icon: 'briefcase' },
+            { id: 'p5', section: 'Profile', text: "Current City Type?", type: 'select', options: ['Metro', 'Urban', 'Semi-Urban', 'Rural'], isScored: false, icon: 'map-pin' },
+
+            // --- SECTION 2: BASIC MATH (SCORED) ---
+            { id: 'm1', section: 'Basic Math', text: "15 + 27 = ?", type: 'select', options: ['32', '42', '52', '45'], correctAnswer: '42', isScored: true, icon: 'calculator' },
+            { id: 'm2', section: 'Basic Math', text: "100 - 45 = ?", type: 'select', options: ['65', '55', '45', '35'], correctAnswer: '55', isScored: true, icon: 'calculator' },
+            { id: 'm3', section: 'Basic Math', text: "12 x 5 = ?", type: 'select', options: ['50', '60', '70', '55'], correctAnswer: '60', isScored: true, icon: 'calculator' },
+            { id: 'm4', section: 'Basic Math', text: "81 / 9 = ?", type: 'select', options: ['8', '9', '7', '6'], correctAnswer: '9', isScored: true, icon: 'calculator' },
+            { id: 'm5', section: 'Basic Math', text: "Square of 8?", type: 'select', options: ['56', '64', '72', '81'], correctAnswer: '64', isScored: true, icon: 'calculator' },
+            { id: 'm6', section: 'Basic Math', text: "50 + 50 - 20 = ?", type: 'select', options: ['80', '90', '70', '100'], correctAnswer: '80', isScored: true, icon: 'calculator' },
+            { id: 'm7', section: 'Basic Math', text: "What is half of 250?", type: 'select', options: ['120', '125', '130', '150'], correctAnswer: '125', isScored: true, icon: 'calculator' },
+            { id: 'm8', section: 'Basic Math', text: "10% of 100?", type: 'select', options: ['1', '10', '20', '5'], correctAnswer: '10', isScored: true, icon: 'calculator' },
+            { id: 'm9', section: 'Basic Math', text: "3 cubed (3³)?", type: 'select', options: ['9', '18', '27', '81'], correctAnswer: '27', isScored: true, icon: 'calculator' },
+            { id: 'm10', section: 'Basic Math', text: "15 x 2 + 5 = ?", type: 'select', options: ['30', '35', '40', '25'], correctAnswer: '35', isScored: true, icon: 'calculator' },
+
+            // --- SECTION 3: GENERAL KNOWLEDGE (SCORED) ---
+            { id: 'gk1', section: 'General Knowledge', text: "Capital of India?", type: 'select', options: ['Mumbai', 'Kolkata', 'New Delhi', 'Chennai'], correctAnswer: 'New Delhi', isScored: true, icon: 'lightbulb' },
+            { id: 'gk2', section: 'General Knowledge', text: "Which planet is known as the Red Planet?", type: 'select', options: ['Venus', 'Mars', 'Jupiter', 'Saturn'], correctAnswer: 'Mars', isScored: true, icon: 'lightbulb' },
+            { id: 'gk3', section: 'General Knowledge', text: "Largest ocean in the world?", type: 'select', options: ['Atlantic', 'Indian', 'Pacific', 'Arctic'], correctAnswer: 'Pacific', isScored: true, icon: 'lightbulb' },
+            { id: 'gk4', section: 'General Knowledge', text: "H2O stands for?", type: 'select', options: ['Oxygen', 'Hydrogen', 'Water', 'Helium'], correctAnswer: 'Water', isScored: true, icon: 'lightbulb' },
+            { id: 'gk5', section: 'General Knowledge', text: "Who invented the telephone?", type: 'select', options: ['Edison', 'Bell', 'Tesla', 'Einstein'], correctAnswer: 'Bell', isScored: true, icon: 'lightbulb' },
+            { id: 'gk6', section: 'General Knowledge', text: "Hardest natural substance?", type: 'select', options: ['Iron', 'Steel', 'Diamond', 'Gold'], correctAnswer: 'Diamond', isScored: true, icon: 'lightbulb' },
+            { id: 'gk7', section: 'General Knowledge', text: "Number of continents?", type: 'select', options: ['5', '6', '7', '8'], correctAnswer: '7', isScored: true, icon: 'lightbulb' },
+            { id: 'gk8', section: 'General Knowledge', text: "Fastest land animal?", type: 'select', options: ['Lion', 'Tiger', 'Cheetah', 'Horse'], correctAnswer: 'Cheetah', isScored: true, icon: 'lightbulb' },
+            { id: 'gk9', section: 'General Knowledge', text: "Boiling point of water?", type: 'select', options: ['90°C', '100°C', '110°C', '120°C'], correctAnswer: '100°C', isScored: true, icon: 'lightbulb' },
+            { id: 'gk10', section: 'General Knowledge', text: "Smallest state in India?", type: 'select', options: ['Goa', 'Sikkim', 'Tripura', 'Kerala'], correctAnswer: 'Goa', isScored: true, icon: 'lightbulb' },
+
+            // --- SECTION 4: LOGIC (SCORED) ---
+            { id: 'l1', section: 'Logic', text: "2, 4, 8, 16, ...?", type: 'select', options: ['24', '32', '30', '20'], correctAnswer: '32', isScored: true, icon: 'brain' },
+            { id: 'l2', section: 'Logic', text: "Odd one out: Apple, Orange, Banana, Chair", type: 'select', options: ['Apple', 'Orange', 'Banana', 'Chair'], correctAnswer: 'Chair', isScored: true, icon: 'brain' },
+            { id: 'l3', section: 'Logic', text: "A is father of B. B is father of C. What is A to C?", type: 'select', options: ['Father', 'Uncle', 'Grandfather', 'Brother'], correctAnswer: 'Grandfather', isScored: true, icon: 'brain' },
+            { id: 'l4', section: 'Logic', text: "If CAT = 3120, DOG = ?", type: 'select', options: ['4157', '4120', '3157', '4150'], correctAnswer: '4157', isScored: true, icon: 'brain' },
+            { id: 'l5', section: 'Logic', text: "10, 20, 30, 40, ...?", type: 'select', options: ['50', '60', '45', '55'], correctAnswer: '50', isScored: true, icon: 'brain' },
+            { id: 'l6', section: 'Logic', text: "Which comes next: M, T, W, T, ...?", type: 'select', options: ['S', 'F', 'M', 'T'], correctAnswer: 'F', isScored: true, icon: 'brain' },
+            { id: 'l7', section: 'Logic', text: "Bird is to Sky as Fish is to ...?", type: 'select', options: ['Land', 'Water', 'Air', 'Tree'], correctAnswer: 'Water', isScored: true, icon: 'brain' },
+            { id: 'l8', section: 'Logic', text: "5, 10, 20, 40, ...?", type: 'select', options: ['60', '80', '100', '50'], correctAnswer: '80', isScored: true, icon: 'brain' },
+            { id: 'l9', section: 'Logic', text: "Opposite of 'Create'?", type: 'select', options: ['Make', 'Build', 'Destroy', 'Form'], correctAnswer: 'Destroy', isScored: true, icon: 'brain' },
+            { id: 'l10', section: 'Logic', text: "How many months have 28 days?", type: 'select', options: ['1', '6', '12', '0'], correctAnswer: '12', isScored: true, icon: 'brain' },
+
+            // --- SECTION 5: ADVANCED (SCORED) ---
+            { id: 'adv1', section: 'Advanced Math', text: "What is 20% of 500?", type: 'select', options: ['50', '100', '150', '200'], correctAnswer: '100', isScored: true, icon: 'calculator' },
+            { id: 'adv2', section: 'Advanced Math', text: "Solve: 2x + 4 = 10. x = ?", type: 'select', options: ['2', '3', '4', '5'], correctAnswer: '3', isScored: true, icon: 'calculator' },
+            { id: 'adv3', section: 'Advanced Math', text: "1/2 + 1/4 = ?", type: 'select', options: ['3/4', '1/2', '1/6', '2/4'], correctAnswer: '3/4', isScored: true, icon: 'calculator' },
+            { id: 'adv4', section: 'Advanced Math', text: "Square root of 144?", type: 'select', options: ['10', '11', '12', '14'], correctAnswer: '12', isScored: true, icon: 'calculator' },
+            { id: 'adv5', section: 'Advanced Math', text: "How many degrees in a triangle?", type: 'select', options: ['90', '180', '360', '270'], correctAnswer: '180', isScored: true, icon: 'calculator' },
+            { id: 'adv6', section: 'Advanced Math', text: "500 divided by 25?", type: 'select', options: ['10', '20', '30', '40'], correctAnswer: '20', isScored: true, icon: 'calculator' },
+            { id: 'adv7', section: 'Advanced Math', text: "Roman numeral for 10?", type: 'select', options: ['V', 'X', 'L', 'C'], correctAnswer: 'X', isScored: true, icon: 'calculator' },
+            { id: 'adv8', section: 'Advanced Math', text: "0.5 as a fraction?", type: 'select', options: ['1/2', '1/3', '1/4', '1/5'], correctAnswer: '1/2', isScored: true, icon: 'calculator' },
+            { id: 'adv9', section: 'Advanced Math', text: "15 x 15 = ?", type: 'select', options: ['200', '225', '250', '275'], correctAnswer: '225', isScored: true, icon: 'calculator' },
+            { id: 'adv10', section: 'Advanced Math', text: "If 1kg = 1000g, 2.5kg = ?", type: 'select', options: ['2000g', '2050g', '2500g', '250g'], correctAnswer: '2500g', isScored: true, icon: 'calculator' },
+            { id: 'adv11', section: 'Advanced Math', text: "Next prime number after 7?", type: 'select', options: ['9', '10', '11', '13'], correctAnswer: '11', isScored: true, icon: 'calculator' },
+            { id: 'adv12', section: 'Advanced Math', text: "Perimeter of square with side 5?", type: 'select', options: ['10', '15', '20', '25'], correctAnswer: '20', isScored: true, icon: 'calculator' },
+            { id: 'adv13', section: 'Advanced Math', text: "2 to the power of 5?", type: 'select', options: ['16', '32', '64', '10'], correctAnswer: '32', isScored: true, icon: 'calculator' },
+            { id: 'adv14', section: 'Advanced Math', text: "Angle less than 90 degrees is?", type: 'select', options: ['Acute', 'Obtuse', 'Right', 'Straight'], correctAnswer: 'Acute', isScored: true, icon: 'calculator' },
+            { id: 'adv15', section: 'Advanced Math', text: "What is 1% of 1000?", type: 'select', options: ['1', '10', '100', '0.1'], correctAnswer: '10', isScored: true, icon: 'calculator' },
+        ];
+
+        // Functions
+        function checkDateValidity() {
+            const now = new Date();
+            const year = now.getFullYear();
+            
+            // Set Start Date (Jan 10) - 00:00:00
+            const startDate = new Date(year, START_MONTH, START_DAY, 0, 0, 0);
+            
+            // Set End Date (Jan 15) - 23:59:59
+            const endDate = new Date(year, END_MONTH, END_DAY, 23, 59, 59);
+
+            const startBtn = document.getElementById('start-btn');
+            const statusMsg = document.getElementById('date-status');
+            const dateBadge = document.getElementById('date-badge');
+
+            if (now < startDate) {
+                // Too Early
+                isDateValid = false;
+                startBtn.disabled = true;
+                startBtn.classList.add('bg-slate-300', 'cursor-not-allowed', 'from-slate-300', 'to-slate-400');
+                startBtn.classList.remove('bg-gradient-to-r', 'from-emerald-500', 'to-green-600', 'hover:from-emerald-600', 'hover:to-green-700');
+                startBtn.innerHTML = `Opens on Jan ${START_DAY}`;
+                
+                statusMsg.textContent = "This survey is not yet active.";
+                statusMsg.className = "text-center text-sm font-bold mb-2 text-orange-500";
+                statusMsg.classList.remove('hidden');
+                
+                dateBadge.className = "absolute top-4 right-4 bg-orange-100 text-orange-600 border border-orange-200 text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wide";
+                dateBadge.textContent = "Coming Soon";
+
+            } else if (now > endDate) {
+                // Expired
+                isDateValid = false;
+                startBtn.disabled = true;
+                startBtn.classList.add('bg-slate-300', 'cursor-not-allowed', 'from-slate-300', 'to-slate-400');
+                startBtn.classList.remove('bg-gradient-to-r', 'from-emerald-500', 'to-green-600', 'hover:from-emerald-600', 'hover:to-green-700');
+                startBtn.innerHTML = `Expired on Jan ${END_DAY}`;
+
+                statusMsg.textContent = "This survey has ended.";
+                statusMsg.className = "text-center text-sm font-bold mb-2 text-red-500";
+                statusMsg.classList.remove('hidden');
+                
+                dateBadge.className = "absolute top-4 right-4 bg-slate-100 text-slate-500 border border-slate-200 text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wide";
+                dateBadge.textContent = "Expired";
+
+            } else {
+                // Active
+                isDateValid = true;
+                startBtn.disabled = false;
+                statusMsg.classList.add('hidden');
+            }
+        }
+
+        function toggleSection(id, show) {
+            const el = document.getElementById(id);
+            if (show) {
+                el.classList.remove('hidden');
+                lucide.createIcons(); // Refresh icons when sections show
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        function handleUpiSubmit() {
+            if (!isDateValid) return; // Prevent click if hacked
+
+            const input = document.getElementById('upi-input');
+            const error = document.getElementById('upi-error');
+            const val = input.value.trim();
+
+            if (!val.includes('@')) {
+                error.textContent = 'Enter a valid UPI ID (e.g., name@upi)';
+                error.classList.remove('hidden');
+                return;
+            }
+
+            error.classList.add('hidden');
+            upiId = val;
+            
+            toggleSection('landing-section', false);
+            toggleSection('modal-section', true);
+            document.getElementById('display-upi').textContent = upiId;
+        }
+
+        function startSurvey() {
+            toggleSection('modal-section', false);
+            toggleSection('survey-section', true);
+            currentQuestionIndex = 0;
+            answers = {};
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            // Restore currentInputValue based on existing answer
+            currentInputValue = answers[q.id] || ""; 
+            
+            // Update UI Stats
+            document.getElementById('question-section-badge').textContent = q.section;
+            document.getElementById('question-counter').textContent = `Q ${currentQuestionIndex + 1} / ${questions.length}`;
+            
+            // Update Progress Bar
+            const progressPct = ((currentQuestionIndex) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPct}%`;
+
+            // Update Text & Icon
+            document.getElementById('question-text').textContent = q.text;
+            document.getElementById('question-icon').innerHTML = `<i data-lucide="${q.icon}" class="w-6 h-6 text-emerald-600"></i>`;
+            
+            // Render Inputs
+            const container = document.getElementById('input-area');
+            container.innerHTML = '';
+
+            if (q.type === 'text') {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = "w-full p-4 border-2 border-slate-200 rounded-xl focus:border-emerald-500 focus:outline-none transition-all text-lg font-medium";
+                input.placeholder = "Your answer...";
+                input.addEventListener('input', (e) => {
+                    currentInputValue = e.target.value;
+                    handleInput();
+                });
+                if (currentInputValue) {
+                    input.value = currentInputValue;
+                }
+                container.appendChild(input);
+                input.focus();
+            } else if (q.type === 'select') {
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    // Base classes
+                    let classes = "w-full p-4 text-left rounded-xl border-2 transition-all font-medium flex justify-between items-center group mb-2 ";
+                    
+                    // Conditional styling
+                    if (answers[q.id] === opt) {
+                        classes += "border-emerald-500 bg-emerald-50 text-emerald-800 shadow-md";
+                    } else {
+                        classes += "border-slate-100 hover:border-emerald-300 hover:bg-emerald-50/50 text-slate-600";
+                    }
+                    
+                    btn.className = classes;
+                    
+                    let inner = `<span>${opt}</span>`;
+                    if (answers[q.id] === opt) {
+                        inner += `<i data-lucide="check-circle" class="w-5 h-5 text-emerald-500"></i>`;
+                    }
+                    btn.innerHTML = inner;
+
+                    btn.onclick = () => {
+                        currentInputValue = opt;
+                        answers[q.id] = opt; 
+                        renderQuestion(); // Re-render to update UI selection
+                        // handleInput() is called at end of renderQuestion automatically now
+                    };
+                    container.appendChild(btn);
+                });
+            }
+
+            // Update Next Button State immediately
+            handleInput();
+
+            lucide.createIcons();
+        }
+
+        function handleInput() {
+            const nextBtn = document.getElementById('next-btn');
+            
+            // Check based on current Question logic
+            const q = questions[currentQuestionIndex];
+            const hasAnswer = (answers[q.id] && answers[q.id].trim().length > 0) || (currentInputValue.trim().length > 0);
+
+            if (hasAnswer) {
+                nextBtn.disabled = false;
+                nextBtn.classList.remove('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
+                nextBtn.classList.add('bg-emerald-600', 'text-white', 'shadow-lg', 'hover:bg-emerald-700');
+                
+                // Update text based on whether it is last question
+                if (currentQuestionIndex === questions.length - 1) {
+                     nextBtn.innerHTML = `Submit Answers <i data-lucide="check-circle" class="w-5 h-5"></i>`;
+                } else {
+                     nextBtn.innerHTML = `Next Question <i data-lucide="chevron-right" class="w-5 h-5"></i>`;
+                }
+                
+            } else {
+                nextBtn.disabled = true;
+                nextBtn.classList.add('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
+                nextBtn.classList.remove('bg-emerald-600', 'text-white', 'shadow-lg', 'hover:bg-emerald-700');
+            }
+            lucide.createIcons();
+        }
+
+        function nextQuestion() {
+            const q = questions[currentQuestionIndex];
+            answers[q.id] = currentInputValue; // Ensure saved
+
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                finishSurvey();
+            }
+        }
+
+        function finishSurvey() {
+            toggleSection('survey-section', false);
+            toggleSection('processing-section', true);
+
+            // Calculate Score
+            let correctCount = 0;
+            let totalScored = 0;
+
+            questions.forEach(q => {
+                if (q.isScored) {
+                    totalScored++;
+                    if (answers[q.id] === q.correctAnswer) {
+                        correctCount++;
+                    }
+                }
+            });
+
+            // Avoid division by zero if logic changes
+            const percentage = totalScored > 0 ? (correctCount / totalScored) * 100 : 100;
+
+            setTimeout(() => {
+                toggleSection('processing-section', false);
+                
+                if (percentage >= 70) {
+                    toggleSection('success-section', true);
+                    document.getElementById('final-score-success').textContent = Math.round(percentage) + '%';
+                    document.getElementById('success-upi').textContent = upiId;
+                } else {
+                    toggleSection('fail-section', true);
+                    document.getElementById('final-score-fail').textContent = Math.round(percentage) + '%';
+                }
+            }, 3000);
+        }
+
+        function restartSurvey() {
+            toggleSection('fail-section', false);
+            startSurvey();
+        }
+
+        function resetApp() {
+            location.reload(); // Simplest way to full reset
+        }
+
+        // Initialize icons on load and check date
+        window.onload = function() {
+            lucide.createIcons();
+            checkDateValidity();
+        }
+    </script>
+</body>
+</html>
+
+
